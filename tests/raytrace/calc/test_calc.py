@@ -37,7 +37,12 @@ def test_intersection():
         direction=np.array((-5.56560819e-05, 0.0, 9.99999998e-01)),
     )
     intersection_point, real_ = calc.intersection(ray1, ray2)
-    expected_intersection_point = np.array((0.0, 0.0, 1.97535672e02))
+    # The rays are nearly parallel, so this case is numerically delicate.
+    # The expected value below is the high-precision (50 significant digits)
+    # result, and it is matched to full double precision by computing the
+    # denominator of ``nearest_points`` from the cross product instead of
+    # ``1 - dot(e1, e2) ** 2`` (see the note in ``nearest_points``).
+    expected_intersection_point = np.array((0.0, 0.0, 197.53566158470274))
     np.testing.assert_almost_equal(intersection_point, expected_intersection_point)
     assert real_
 

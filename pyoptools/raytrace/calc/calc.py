@@ -121,8 +121,18 @@ def nearest_points(ray1, ray2):
     p1 = np.array(ray1.origin)
     p2 = np.array(ray2.origin)
 
-    # the directions are unit vectors
-    denominator = 1 - np.dot(e1, e2) ** 2
+    # the directions are unit vectors.
+    #
+    # For unit vectors, ``1 - dot(e1, e2) ** 2`` equals ``|e1 x e2| ** 2``.
+    # Computing it through the cross product avoids the catastrophic
+    # cancellation that happens when the rays are nearly parallel: there
+    # ``dot(e1, e2)`` is close to 1 and ``1 - dot(e1, e2) ** 2`` loses almost
+    # all its significant digits, which is then amplified by the division
+    # below. The cross product keeps full relative precision because its
+    # components are computed directly from the (small) difference.
+    e1e2 = np.dot(e1, e2)
+    cross_e1_e2 = np.cross(e1, e2)
+    denominator = np.dot(cross_e1_e2, cross_e1_e2)
 
     # check if the rays are parallel
     if np.isclose(denominator, 0, rtol=1e-8, atol=1e-15, equal_nan=False):
@@ -130,7 +140,6 @@ def nearest_points(ray1, ray2):
 
     p2p1 = p2 - p1
 
-    e1e2 = np.dot(e1, e2)
     p2p1e1 = np.dot(p2p1, e1)
     p2p1e2 = np.dot(p2p1, e2)
     t1 = (p2p1e1 - p2p1e2 * e1e2) / denominator
